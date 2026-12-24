@@ -385,6 +385,9 @@
    背景は --bg #fdfcfa と --bg2 #f5f3ef の2種あるので、暗いほうで 4.5 を満たす値にする。
    実測値 … --muted 4.98〜5.38 / --en 4.95〜5.35 */
 .credee-top{--muted:#6d6862;--en:#6f6861}
+/* News欄の行は、CMSから読み取ると記事へのリンク（a.row）になる（2026-12-23） */
+.credee-top .news a.row{color:var(--sub);text-decoration:none}
+.credee-top .news a.row:hover span:last-child{text-decoration:underline}
 
 /* STUDIOの外枠（body > div.box）は display:flex / align-items:center のため、
    中に入れた枠が伸びず内容の幅に縮む。②③④と同じ打ち消し。 */
