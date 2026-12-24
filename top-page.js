@@ -141,6 +141,54 @@ document.addEventListener("DOMContentLoaded", function () {
         });
       }
     }
+    /* News欄をSTUDIOのCMS（Posts）とつなぐ（2026-12-23・ユーザー指定）
+         手書きの3行のままだと、CMSに記事を公開してもトップは変わらなかった。
+         STUDIOの「07 News」（CMS連動の一覧・最新3件）はページに残っていて、上の処理で非表示にしている。
+         そこから日付・タイトル・リンクを読み取り、手書きの行と入れ替える。
+         読み取れないときは、手書きの行をそのまま残す。 */
+    var newsBox = wrap.querySelector(".news");
+    var fillNews = function () {
+      if (!newsBox) { return true; }
+      var links = document.querySelectorAll('a[href^="/posts/"]');
+      var rows = [];
+      var seen = {};
+      for (var i = 0; i < links.length; i++) {
+        var a = links[i];
+        var href = a.getAttribute("href");
+        if (wrap.contains(a) || seen[href]) { continue; }
+        var ps = a.querySelectorAll("p");
+        if (ps.length < 2) { continue; }
+        var t = ps[ps.length - 1].textContent.trim();
+        if (!t) { continue; }
+        seen[href] = true;
+        rows.push({ href: href, d: ps[0].textContent.trim(), t: t });
+      }
+      if (!rows.length) { return false; }
+      newsBox.textContent = "";
+      rows.forEach(function (r) {
+        var row = document.createElement("a");
+        row.className = "row";
+        row.href = r.href;
+        var ds = document.createElement("span");
+        ds.className = "d";
+        ds.textContent = r.d || "—";
+        var ts = document.createElement("span");
+        ts.textContent = r.t;
+        row.appendChild(ds);
+        row.appendChild(ts);
+        newsBox.appendChild(row);
+      });
+      return true;
+    };
+    if (!fillNews()) {
+      /* CMSの一覧が後から描かれる場合に備えて、10秒まで待つ */
+      var newsTries = 0;
+      var newsTimer = window.setInterval(function () {
+        newsTries += 1;
+        if (fillNews() || newsTries >= 20) { window.clearInterval(newsTimer); }
+      }, 500);
+    }
+
     window.addEventListener("resize", fit);
     window.addEventListener("load", fit);
     if (window.__topShow) { window.__topShow(); }
